@@ -38,3 +38,6 @@ qbittorrent/gluetun/
 # calibre
 calibre/config/
 calibre/data/
+
+# couchdb
+couchdb/config/local.d/

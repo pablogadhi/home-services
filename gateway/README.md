@@ -51,6 +51,7 @@ configured for one. One-time change, then a restart.
 | Syncthing | `syncthing.commander.one` | n/a — no base-path option, but requires a Host-check exemption (see below) |
 | Job Scout | `job-scout.commander.one` | n/a — set `JOB_SCOUT_FEEDBACK__BASE_URL=http://job-scout.commander.one` in `~/job-scout/.env` |
 | Calibre-Web | `calibre.commander.one` | n/a — no base-path option |
+| CouchDB (Obsidian LiveSync) | `couchdb.commander.one` | n/a — served at root; Fauxton at `/_utils/` |
 
 ### Home Assistant
 
@@ -101,6 +102,7 @@ prowlarr.commander.one        → <server IP>
 syncthing.commander.one       → <server IP>
 job-scout.commander.one       → <server IP>
 calibre.commander.one         → <server IP>
+couchdb.commander.one         → <server IP>
 ```
 
 A wildcard `*.commander.one` record is simpler and covers future services.
