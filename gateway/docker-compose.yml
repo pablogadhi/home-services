@@ -6,12 +6,14 @@ services:
 
     # host networking so nginx can reach services bound to 127.0.0.1
     # (both the systemd ones and the docker ones published on localhost).
-    # With this mode the "ports:" key is ignored — nginx binds host :80 directly.
+    # With this mode the "ports:" key is ignored — nginx binds host :80 and
+    # :443 directly.
     network_mode: host
 
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/certs:/etc/nginx/certs:ro       # written by the lego service below
       - ./nginx/html:/usr/share/nginx/html:ro
       - ./nginx/logs:/var/log/nginx
 
@@ -28,6 +30,22 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Let's Encrypt client. One-shot, never started by `up` (profile "certs");
+  # run it through scripts/certs.sh, which obtains the cert on first run and
+  # renews it on later runs. DNS-01 via the Porkbun API, so the server never
+  # needs to be reachable from the internet.
+  lego:
+    image: goacme/lego:v5.9.0
+    profiles: ["certs"]
+    # LEGO_EMAIL, PORKBUN_API_KEY, PORKBUN_SECRET_API_KEY (see lego.env.example).
+    # Optional here so a missing file never blocks `up` of the gateway;
+    # scripts/certs.sh refuses to run without it.
+    env_file:
+      - path: lego.env
+        required: false
+    volumes:
+      - ./nginx/certs:/data
+
 # ---------------------------------------------------------------------------
 # ALTERNATIVE: bridge networking instead of host networking.
 #
@@ -42,11 +60,13 @@ services:
 #     restart: unless-stopped
 #     ports:
 #       - "80:80"
+#       - "443:443"
 #     extra_hosts:
 #       - "host.docker.internal:host-gateway"
 #     volumes:
 #       - ./nginx/conf.d:/etc/nginx/conf.d:ro
 #       - ./nginx/snippets:/etc/nginx/snippets:ro
+#       - ./nginx/certs:/etc/nginx/certs:ro
 #       - ./nginx/html:/usr/share/nginx/html:ro
 #       - ./nginx/logs:/var/log/nginx
 # ---------------------------------------------------------------------------

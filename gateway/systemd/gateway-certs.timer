@@ -1,0 +1,15 @@
+# Daily trigger for gateway-certs.service. See that file for install steps.
+
+[Unit]
+Description=Daily Let's Encrypt renewal check for *.commander.gadhi.one
+
+[Timer]
+OnCalendar=*-*-* 04:17:00
+# Spread the start a little; Let's Encrypt asks clients not to hit them all
+# at the same minute.
+RandomizedDelaySec=1h
+# If the server was off at 04:17, run at next boot instead of skipping a day.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

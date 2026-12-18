@@ -10,7 +10,7 @@ Docker Compose stacks for the home server, one directory per stack.
 
 | Stack | Containers | Purpose | Ports |
 |---|---|---|---|
-| `gateway` | nginx | Reverse proxy for `*.commander.one` (see [gateway/README.md](gateway/README.md)) | 80 (host) |
+| `gateway` | nginx | Reverse proxy for `*.commander.gadhi.one`, HTTPS via Let's Encrypt (see [gateway/README.md](gateway/README.md)) | 80, 443 (host) |
 | `calibre` | calibre-web-automated | E-book library (Calibre-Web-Automated) on `/mnt/media/media/Books` | 8083 |
 | `filegator` | filegator | Web file manager for `/mnt/media` | 8080 |
 | `gamesaves` | syncthing, restic-backup, restic-prune | Game save sync, with daily backups and weekly prunes to `/mnt/media/backup/gamesaves` | 8384 (host) |
@@ -20,5 +20,5 @@ Docker Compose stacks for the home server, one directory per stack.
 
 ## Notes
 
-- Secrets to create: `qbittorrent/.env` (`WG_PRIVATE_KEY=...`), `homeassistant/.ewelink_env`, `gamesaves/restic_password`.
+- Secrets to create: `qbittorrent/.env` (`WG_PRIVATE_KEY=...`), `homeassistant/.ewelink_env`, `gamesaves/restic_password`, `gateway/lego.env` (from `gateway/lego.env.example`).
 - The `ewelink_smart_home` image is built locally from `homeassistant/ewelink-ha-addon`.

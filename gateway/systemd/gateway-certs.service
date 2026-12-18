@@ -1,0 +1,26 @@
+# Obtain/renew the Let's Encrypt cert for commander.gadhi.one and
+# *.commander.gadhi.one, then reload nginx. Started daily by
+# gateway-certs.timer; lego exits 0 without doing anything until the cert is
+# in its renewal window.
+#
+# Install (copies, so root-run unit files don't live in a user-writable dir):
+#   sudo install -m 644 systemd/gateway-certs.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now gateway-certs.timer
+#
+# Logs: journalctl -u gateway-certs.service
+
+[Unit]
+Description=Renew Let's Encrypt cert for *.commander.gadhi.one (gateway)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Runs as you (docker group), same as running the script by hand.
+User=gadhi
+WorkingDirectory=/home/gadhi/services/gateway
+ExecStart=/home/gadhi/services/gateway/scripts/certs.sh
+# DNS propagation checks can take several minutes (Porkbun TTL 300-600s).
+TimeoutStartSec=30min
